@@ -1,8 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import mime from "mime-types";
-
 /**
  * Prefix of files that should be ignored.
  * macOS: all dotfiles / other platforms: AppleDouble files ("._*").
@@ -16,12 +14,29 @@ export const isDotfile = (
   platform: NodeJS.Platform = process.platform,
 ) => path.basename(filepath).startsWith(getDotfilesPrefix(platform));
 
-export const checkmime = (filepath: string) => {
-  const regexp = new RegExp(/bmp|ico|gif|jpeg|png|svg|webp/);
-  const mimetype = mime.lookup(filepath);
+/**
+ * Extensions of the image formats LeafView shows. All of them are decoded by
+ * Chromium itself, so they work the same on every OS.
+ * (AVIF since Chromium 85, JPEG XL since Chromium 155)
+ */
+export const IMAGE_EXTENSIONS = [
+  "apng",
+  "avif",
+  "bmp",
+  "gif",
+  "ico",
+  "jpe",
+  "jpeg",
+  "jpg",
+  "jxl",
+  "png",
+  "svg",
+  "webp",
+];
 
-  return (mimetype && regexp.test(mimetype)) || false;
-};
+/** Returns true if the file has the extension of a supported image format. */
+export const checkmime = (filepath: string) =>
+  IMAGE_EXTENSIONS.includes(path.extname(filepath).slice(1).toLowerCase());
 
 /**
  * Returns the sorted absolute paths of the image files in `dir`,

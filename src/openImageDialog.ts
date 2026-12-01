@@ -2,7 +2,7 @@ import { app, type BrowserWindow, dialog } from "electron";
 import type Store from "electron-store";
 import i18next from "i18next";
 
-import { isDotfile, resolveExistingDir } from "./fileUtils";
+import { IMAGE_EXTENSIONS, isDotfile, resolveExistingDir } from "./fileUtils";
 
 /**
  * Shows the dialog to open an image, starting in the folder opened last time.
@@ -25,7 +25,7 @@ export const showOpenImageDialog = async (
     filters: [
       {
         name: i18next.t("Image files"),
-        extensions: ["bmp", "gif", "ico", "jpg", "jpeg", "png", "svg", "webp"],
+        extensions: IMAGE_EXTENSIONS,
       },
     ],
   });

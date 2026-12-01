@@ -14,11 +14,15 @@ import {
 
 describe("checkmime", () => {
   it.each([
+    "a.apng",
+    "a.avif",
     "a.bmp",
     "a.gif",
     "a.ico",
+    "a.jpe",
     "a.jpg",
     "a.jpeg",
+    "a.jxl",
     "a.png",
     "a.svg",
     "a.webp",
@@ -30,7 +34,19 @@ describe("checkmime", () => {
     expect(checkmime("/path/to/PHOTO.JPG")).toBe(true);
   });
 
-  it.each(["a.txt", "a.pdf", "a.mp4", "a.webm", "a.tiff", "noext", ""])(
+  it.each([
+    "a.txt",
+    "a.pdf",
+    "a.mp4",
+    "a.webm",
+    "a.tiff",
+    "a.heic",
+    "a.wbmp",
+    "a.svgz",
+    "noext",
+    "png",
+    "",
+  ])(
     "rejects %s",
     (file) => {
       expect(checkmime(file)).toBe(false);

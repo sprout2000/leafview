@@ -14,10 +14,12 @@
     "icon": "assets/linux.icns",
     "target": ["AppImage", "deb"],
     "mimeTypes": [
+      "image/avif",
       "image/bmp",
       "image/gif",
       "image/png",
       "image/jpeg",
+      "image/jxl",
       "image/webp",
       "image/svg+xml",
       "image/vnd.microsoft.icon"
@@ -34,6 +36,7 @@
           "gif",
           "jpeg",
           "jpg",
+          "jxl",
           "png",
           "ico",
           "svg",
@@ -73,6 +76,7 @@
             "com.microsoft.ico",
             "com.compuserve.gif",
             "public.jpeg",
+            "public.jpeg-xl",
             "public.png",
             "public.svg-image"
           ],
