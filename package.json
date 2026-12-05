@@ -27,13 +27,13 @@
     "electron-log": "^5.4.4",
     "electron-store": "^12.0.0",
     "electron-updater": "^6.8.12",
-    "i18next": "^27.2.10",
+    "i18next": "^27.2.11",
     "leaflet": "^1.9.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
+    "@biomejs/biome": "2.6.10",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
@@ -45,7 +45,7 @@
     "copy-webpack-plugin": "^14.0.0",
     "cross-env": "^10.1.0",
     "css-loader": "^7.1.5",
-    "electron": "^45.5.0",
+    "electron": "^45.6.1",
     "electron-builder": "^26.18.1",
     "electron-devtools-installer": "^4.0.0",
     "electronmon": "^2.0.4",
@@ -62,5 +62,10 @@
     "wait-on": "^9.5.1",
     "webpack": "^5.113.0",
     "webpack-cli": "^7.3.1"
+  },
+  "overrides": {
+    "glob": "^15.0.0",
+    "minimatch": "^11.0.10",
+    "tar": "^8.1.3"
   }
 }
