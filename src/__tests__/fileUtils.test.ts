@@ -46,12 +46,9 @@ describe("checkmime", () => {
     "noext",
     "png",
     "",
-  ])(
-    "rejects %s",
-    (file) => {
-      expect(checkmime(file)).toBe(false);
-    },
-  );
+  ])("rejects %s", (file) => {
+    expect(checkmime(file)).toBe(false);
+  });
 });
 
 describe("getDotfilesPrefix / isDotfile", () => {
