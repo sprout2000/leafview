@@ -6,7 +6,7 @@
 Minimalist image viewer based on [Leaflet.js](https://leafletjs.com/) and [Electron](https://www.electronjs.org/).
 
 <p align="center">
-<img width="640" alt="2023-07-13-171541" src="https://github.com/sprout2000/leafview/assets/52094761/070ac55c-a6df-4ac7-b1da-f77aa25545de">
+<img width="640" alt="2023-07-13-171541" src="./assets/screenshot.webp">
 </p>
 
 _Image by <a href="https://pixabay.com/users/jplenio-7645255/?utm_source=link-attribution&amp;utm_medium=referral&amp;utm_campaign=image&amp;utm_content=4485609">Joe</a> from <a href="https://pixabay.com//?utm_source=link-attribution&amp;utm_medium=referral&amp;utm_campaign=image&amp;utm_content=4485609">Pixabay</a>._
@@ -21,7 +21,7 @@ _Image by <a href="https://pixabay.com/users/jplenio-7645255/?utm_source=link-at
 - Available in [20 languages](#globe_with_meridians-supported-languages)
 - Automatic updates _(macOS and Linux only)_
 
-<img width="480" alt="2023-07-13-171712" src="https://github.com/sprout2000/leafview/assets/52094761/138f527e-14f8-45f3-b310-2c0c82b5dada">
+<img width="480" alt="2023-07-13-171712" src="./assets/grid-view.webp">
 
 ## :inbox_tray: Download
 
