@@ -7,11 +7,7 @@
     "jsx": "react-jsx",
     "strict": true
   },
-  "exclude": [
-    "node_modules",
-    "dist",
-    "release"
-  ],
+  "exclude": ["node_modules", "dist", "release"],
   "ts-node": {
     "compilerOptions": {
       "module": "CommonJS"
