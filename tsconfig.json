@@ -10,10 +10,7 @@
   "exclude": [
     "node_modules",
     "dist",
-    "release",
-    "coverage",
-    "vitest.config.mts",
-    "src/__tests__"
+    "release"
   ],
   "ts-node": {
     "compilerOptions": {
