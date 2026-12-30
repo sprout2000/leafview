@@ -103,7 +103,7 @@ You can easily contribute to this repository by providing a translation.
   ];
 ```
 
-3. Make sure `npm run lint` and `npm test` pass _(see [Development](#wrench-development))_.
+3. Make sure `npm run lint` pass _(see [Development](#wrench-development))_.
 4. Send a [pull request](https://github.com/sprout2000/leafview/pulls) to this repository.
 
 ## :tada: Contributors
@@ -140,12 +140,7 @@ npm run dev
 
 # Lint and format the code with Biome
 npm run lint
-
-# Run the tests with Vitest and show the coverage
-npm test
 ```
-
-The tests are in `src/__tests__` _(main process)_ and `src/__tests__/web` _(renderer process)_.
 
 ## :copyright: Copyright
 

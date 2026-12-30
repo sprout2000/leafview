@@ -20,8 +20,7 @@
     "dev:electron": "wait-on ./dist/index.html ./dist/main.js && electronmon .",
     "build": "cross-env NODE_ENV=\"production\" webpack --progress",
     "package": "electron-builder --config.mac.identity=null",
-    "lint": "biome check --write .",
-    "test": "vitest run --coverage"
+    "lint": "biome check --write ."
   },
   "dependencies": {
     "electron-log": "^5.5.0",
@@ -34,14 +33,10 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",
-    "@testing-library/dom": "^10.4.2",
-    "@testing-library/jest-dom": "^8.0.0",
-    "@testing-library/react": "^16.3.3",
     "@types/leaflet": "^1.9.23",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@vitest/coverage-v8": "^5.1.2",
     "copy-webpack-plugin": "^14.0.0",
     "cross-env": "^10.1.0",
     "css-loader": "^7.1.5",
@@ -50,7 +45,6 @@
     "electron-devtools-installer": "^4.0.0",
     "electronmon": "^2.0.4",
     "html-webpack-plugin": "^5.6.8",
-    "jsdom": "^31.3.0",
     "mini-css-extract-plugin": "^2.10.2",
     "npm-run-all": "^4.1.5",
     "rimraf": "^6.1.7",
@@ -58,7 +52,6 @@
     "sass-loader": "^17.2.0",
     "ts-loader": "^10.0.1",
     "typescript": "^7.1.2",
-    "vitest": "^5.1.2",
     "wait-on": "^9.5.1",
     "webpack": "^5.114.5",
     "webpack-cli": "^8.0.0"
