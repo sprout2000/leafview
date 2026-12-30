@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import natsort from "natsort";
 
 /**
  * Prefix of files that should be ignored.
@@ -53,7 +54,7 @@ export const readImageDir = async (
     .filter(({ name }) => !isDotfile(name, platform))
     .map(({ name }) => path.resolve(dir, name))
     .filter((item) => checkmime(item))
-    .sort();
+    .sort(natsort());
 };
 
 /**
