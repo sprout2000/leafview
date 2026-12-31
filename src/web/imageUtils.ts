@@ -1,3 +1,8 @@
+import natsort from "natsort";
+
+/** The same order as readImageDir uses to sort the list. */
+const compare = natsort();
+
 /**
  * Returns the image that follows `current` in `list`.
  * Wraps around to the first image at the end of the list,
@@ -33,7 +38,7 @@ export const getPrevImage = (list: string[], current: string) => {
  * first image.
  */
 export const getImageAfterRemoval = (list: string[], removed: string) =>
-  list.find((item) => item > removed) ?? list[0];
+  list.find((item) => compare(item, removed) > 0) ?? list[0];
 
 /**
  * Returns the zoom ratio that fits an image (iw x ih) into
