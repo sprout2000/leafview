@@ -1,7 +1,7 @@
 import natsort from "natsort";
 
 /** The same order as readImageDir uses to sort the list. */
-const compare = natsort();
+const compare = natsort({ insensitive: true });
 
 /**
  * Returns the image that follows `current` in `list`.

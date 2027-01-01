@@ -54,7 +54,7 @@ export const readImageDir = async (
     .filter(({ name }) => !isDotfile(name, platform))
     .map(({ name }) => path.resolve(dir, name))
     .filter((item) => checkmime(item))
-    .sort(natsort());
+    .sort(natsort({ insensitive: true }));
 };
 
 /**
