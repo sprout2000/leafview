@@ -7,5 +7,6 @@ yarn-*.log
 yarn.lock
 pnpm-lock.yaml
 
+.build-number
 .env*
 .DS_Store

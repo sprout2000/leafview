@@ -145,10 +145,14 @@ fn show_about(_app: &AppHandle) {
 #[cfg(not(target_os = "macos"))]
 fn show_about(app: &AppHandle) {
     let info = app.package_info();
+    // Set by scripts/package.mjs, so missing in development.
+    let build = option_env!("LEAFVIEW_BUILD_NUMBER")
+        .map(|number| format!(" ({number})"))
+        .unwrap_or_default();
     let mut dialog = app
         .dialog()
         .message(format!(
-            "v{} (Tauri v{})\n© 2020-present sprout2000",
+            "v{}{build}\nTauri v{}\n© 2020-present sprout2000",
             info.version,
             tauri::VERSION
         ))

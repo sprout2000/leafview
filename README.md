@@ -143,6 +143,8 @@ npm run package
 
 The installer will be created in the `src-tauri/target/release/bundle` directory.
 
+Each run of `npm run package` gets a new build number: the date and a counter that restarts every day _(e.g. `20270102.1`, `20270102.2`)_. The last number is kept in `.build-number`, which is not committed.
+
 ## :wrench: Development
 
 ```sh

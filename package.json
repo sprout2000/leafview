@@ -14,7 +14,7 @@
   },
   "scripts": {
     "dev": "tauri dev",
-    "package": "tauri build",
+    "package": "node scripts/package.mjs",
     "vite:dev": "vite",
     "vite:build": "tsc --noEmit && vite build",
     "tauri": "tauri",
