@@ -93,24 +93,6 @@ _LeafView_ uses the language of the OS, or English if it is not in this list.
 | 简体中文         | `zh-CN` |
 | 繁體中文         | `zh-TW` |
 
-## :beers: Contributing
-
-You can easily contribute to this repository by providing a translation.
-
-1. Create `{language_code}.json` _(e.g. `nl.json`)_ in `src-tauri/locales`, based on `en.json`. It must have the same keys as `en.json`.
-2. Add the language to `LOCALES` in `src-tauri/src/i18n.rs`.
-
-```diff
-  const LOCALES: &[(&str, &str)] = &[
-    ...
-+   ("nl", include_str!("../locales/nl.json")),
-    ...
-  ];
-```
-
-3. Make sure `npm run lint` and `cargo test` _(in `src-tauri`)_ pass _(see [Development](#wrench-development))_.
-4. Send a [pull request](https://github.com/sprout2000/leafview/pulls) to this repository.
-
 ## :tada: Contributors
 
 Thanks go to these wonderful people! :slightly_smiling_face:
