@@ -25,9 +25,6 @@ export const takePendingFile = () => invoke<string | null>("take_pending_file");
 
 export const isImage = (path: string) => invoke<boolean>("is_image", { path });
 
-export const isAnimated = (path: string) =>
-  invoke<boolean>("is_animated", { path });
-
 /** Resolves with null when the folder has no images or cannot be read. */
 export const readFolder = (path: string) =>
   invoke<Folder | null>("read_folder", { path });

@@ -57,11 +57,6 @@ fn is_image(path: PathBuf) -> bool {
     files::format_of(&path).is_some()
 }
 
-#[tauri::command(async)]
-fn is_animated(path: PathBuf) -> bool {
-    files::format_of(&path).is_some_and(|format| sniff::is_animated(&path, format).unwrap_or(false))
-}
-
 /// Returns the images in the folder of `path`, or None if there are none or
 /// the folder cannot be read.
 #[tauri::command(async)]
@@ -194,7 +189,6 @@ fn main() {
             messages,
             take_pending_file,
             is_image,
-            is_animated,
             read_folder,
             neighbor,
             move_to_trash,

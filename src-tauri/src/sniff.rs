@@ -2,7 +2,7 @@
 
 use std::{
     fs::File,
-    io::{self, Read, Seek, SeekFrom},
+    io::{self, Read},
     path::Path,
 };
 
@@ -212,88 +212,6 @@ fn find(haystack: &[u8], needle: &[u8]) -> Option<usize> {
         .map(|position| position + needle.len())
 }
 
-/// Returns true if the image moves. A canvas would show only its first frame.
-pub fn is_animated(path: &Path, format: Format) -> io::Result<bool> {
-    match format {
-        Format::Gif => is_animated_gif(&std::fs::read(path)?).map_or(Ok(false), Ok),
-        Format::Png => is_animated_png(&mut File::open(path)?),
-        Format::Webp => {
-            let mut head = Vec::new();
-            File::open(path)?.take(21).read_to_end(&mut head)?;
-            // The animation flag of the extended file format header.
-            Ok(head.get(12..16) == Some(b"VP8X") && head.get(20).is_some_and(|f| f & 0x02 != 0))
-        }
-        // AVIF is converted to a still image on Linux.
-        Format::Avif if !cfg!(target_os = "linux") => {
-            let mut head = Vec::new();
-            File::open(path)?.take(12).read_to_end(&mut head)?;
-            Ok(head.get(8..12) == Some(b"avis"))
-        }
-        Format::Svg => {
-            let svg = std::fs::read(path)?;
-            Ok(["<animate", "<set ", "@keyframes"]
-                .iter()
-                .any(|s| find(&svg, s.as_bytes()).is_some()))
-        }
-        _ => Ok(false),
-    }
-}
-
-/// Walks the chunks up to the image data, looking for "acTL".
-fn is_animated_png(file: &mut File) -> io::Result<bool> {
-    file.seek(SeekFrom::Start(8))?;
-    let mut header = [0; 8];
-
-    while file.read_exact(&mut header).is_ok() {
-        match &header[4..] {
-            b"acTL" => return Ok(true),
-            b"IDAT" | b"IEND" => break,
-            _ => {}
-        }
-        let len = u32::from_be_bytes(header[..4].try_into().unwrap());
-        file.seek(SeekFrom::Current(i64::from(len) + 4))?;
-    }
-
-    Ok(false)
-}
-
-/// Returns Some(true) if the GIF has two or more frames, None if it is broken.
-fn is_animated_gif(gif: &[u8]) -> Option<bool> {
-    let table_len = |flags: u8| {
-        if flags & 0x80 == 0 {
-            0
-        } else {
-            3 << ((flags & 0x07) + 1)
-        }
-    };
-    let skip_sub_blocks = |mut pos: usize| {
-        loop {
-            match *gif.get(pos)? {
-                0 => return Some(pos + 1),
-                len => pos += usize::from(len) + 1,
-            }
-        }
-    };
-
-    let mut frames = 0;
-    let mut pos = 13 + table_len(*gif.get(10)?);
-
-    loop {
-        match *gif.get(pos)? {
-            0x21 => pos = skip_sub_blocks(pos + 2)?,
-            0x2c => {
-                frames += 1;
-                if frames > 1 {
-                    return Some(true);
-                }
-                let data = pos + 10 + table_len(*gif.get(pos + 9)?);
-                pos = skip_sub_blocks(data + 1)?;
-            }
-            _ => return Some(false),
-        }
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -335,16 +253,5 @@ mod tests {
         for other in ["<html><svg></svg></html>", "<svgx>", "<!-- <svg>", "svg"] {
             assert_eq!(sniff(other.as_bytes()), None, "{other}");
         }
-    }
-
-    #[test]
-    fn counts_gif_frames() {
-        let header = b"GIF89a\x01\0\x01\0\0\0\0";
-        let frame = b"\x2c\0\0\0\0\x01\0\x01\0\0\x02\x02\x44\x01\0";
-        let still = [&header[..], frame, b"\x3b"].concat();
-        let moving = [&header[..], frame, frame, b"\x3b"].concat();
-        assert_eq!(is_animated_gif(&still), Some(false));
-        assert_eq!(is_animated_gif(&moving), Some(true));
-        assert_eq!(is_animated_gif(&still[..20]), None);
     }
 }

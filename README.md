@@ -3,7 +3,7 @@
 [![GitHub license](https://img.shields.io/github/license/sprout2000/leafview)](https://github.com/sprout2000/leafview/blob/main/LICENSE.md)
 ![GitHub contributors](https://img.shields.io/github/contributors/sprout2000/leafview)
 
-Minimalist image viewer based on [Tauri](https://tauri.app/).
+Minimalist image viewer based on [Leaflet.js](https://leafletjs.com/) and [Tauri](https://tauri.app/).
 
 <p align="center">
 <img width="640" alt="2023-07-13-171541" src="./assets/screenshot.webp">

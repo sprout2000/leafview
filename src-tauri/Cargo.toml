@@ -1,7 +1,7 @@
 [package]
 name = "leafview"
 version = "5.0.0"
-description = "Minimalist image viewer based on Tauri"
+description = "Minimalist image viewer based on Leaflet.js and Tauri"
 authors = ["sprout2000"]
 license = "MIT"
 repository = "https://github.com/sprout2000/leafview"

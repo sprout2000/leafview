@@ -1,22 +1,17 @@
+import L from "leaflet";
 import { memo, useEffect, useRef } from "react";
 
-import { imageUrl, isAnimated } from "./api";
-import { fit, pan, type Size, type Viewport, zoomAt } from "./viewport";
+import { imageUrl } from "./api";
 
+import "leaflet/dist/leaflet.css";
 import "./View.scss";
 
-/** Zoom of one press of "+" or "-". */
-const KEY_ZOOM = 2 ** 0.3;
-/** Wheel movement that doubles the size. */
-const WHEEL_PX_PER_DOUBLE = 360;
-/** The same for a pinch on a trackpad, which sends small values. */
-const PINCH_PX_PER_DOUBLE = 70;
-/** WheelEvent.deltaMode: pixels, lines, pages. */
-const WHEEL_UNIT = [1, 40, 800];
-const PAN_STEP = 80;
-
 /** The size of SVG images that do not specify theirs. */
-const DEFAULT_SIZE: Size = { width: 300, height: 150 };
+const DEFAULT_SIZE = { width: 300, height: 150 };
+
+/** Zoom level 0 is the whole image, and each level doubles the size. */
+const ZOOM_STEP = 0.3;
+const MAX_ZOOM = 6;
 
 /** Not a standard event; only WebKit on macOS has it. */
 type GestureEvent = UIEvent & {
@@ -26,83 +21,67 @@ type GestureEvent = UIEvent & {
 };
 
 /**
- * Shows `img` in `node`, and lets the user pan and zoom it.
- *
- * The image is drawn on a canvas. As a canvas cannot play animations, `img`
- * itself is moved with CSS instead when `animated` is true.
- * Returns a function to clean up.
+ * Returns the zoom ratio that fits an image (iw x ih) into
+ * the viewport (w x h). Images smaller than the viewport are not enlarged.
  */
-const show = (node: HTMLElement, img: HTMLImageElement, animated: boolean) => {
-  const image: Size =
+const getZoom = (iw: number, w: number, ih: number, h: number) =>
+  Math.min(1, w / iw, h / ih);
+
+const createMap = (node: HTMLElement, img: HTMLImageElement) => {
+  const { width, height } =
     img.naturalWidth && img.naturalHeight
       ? { width: img.naturalWidth, height: img.naturalHeight }
       : DEFAULT_SIZE;
-  const canvas = document.createElement("canvas");
-  const context = canvas.getContext("2d");
+  const zoom = getZoom(width, node.clientWidth, height, node.clientHeight);
+  const bounds = L.latLngBounds([height * zoom, 0], [0, width * zoom]);
 
-  let area: Size = { width: node.clientWidth, height: node.clientHeight };
-  let view: Viewport = fit(image, area);
-  let frame = 0;
+  const map = L.map(node, {
+    maxBounds: bounds,
+    maxZoom: MAX_ZOOM,
+    crs: L.CRS.Simple,
+    zoomDelta: ZOOM_STEP,
+    zoomSnap: ZOOM_STEP,
+    wheelPxPerZoomLevel: 360,
+    doubleClickZoom: false,
+    zoomControl: false,
+    attributionControl: false,
+    // The map is created again when the size changes (see show()).
+    trackResize: false,
+  }).setView(bounds.getCenter(), 0);
 
-  const draw = () => {
-    frame = 0;
-    const width = image.width * view.scale;
-    const height = image.height * view.scale;
+  const reset = () => map.setView(bounds.getCenter(), 0);
+  map.on("dblclick", reset);
+  map.on("keydown", (e) => {
+    if (e.originalEvent.key === "0") reset();
+  });
 
-    if (animated) {
-      img.style.width = `${width}px`;
-      img.style.height = `${height}px`;
-      img.style.transform = `translate(${view.x}px, ${view.y}px)`;
-      return;
-    }
+  // Leaflet also takes an <img>, which saves loading the image again.
+  L.imageOverlay(img as unknown as string, bounds).addTo(map);
 
-    if (!context) return;
+  // Leaflet handles the keys only after it has seen the focus.
+  node.blur();
+  node.focus();
 
-    // Setting the size also clears the canvas.
-    const ratio = window.devicePixelRatio;
-    canvas.width = Math.round(area.width * ratio);
-    canvas.height = Math.round(area.height * ratio);
-    context.imageSmoothingQuality = "high";
-    context.drawImage(
-      img,
-      Math.round(view.x * ratio),
-      Math.round(view.y * ratio),
-      Math.round(width * ratio),
-      Math.round(height * ratio),
-    );
-  };
+  return map;
+};
 
-  const update = (next: Viewport) => {
-    view = next;
-    if (!frame) frame = requestAnimationFrame(draw);
-  };
+/** Zooms with a pinch on a trackpad, which Leaflet does not support there. */
+const handlePinch = (
+  node: HTMLElement,
+  getMap: () => L.Map | undefined,
+  signal: AbortSignal,
+) => {
+  let startZoom = 0;
 
-  const reset = () => update(fit(image, area));
-  const zoom = (factor: number, px = area.width / 2, py = area.height / 2) =>
-    update(zoomAt(view, factor, px, py, image, area));
-
-  const controller = new AbortController();
-  const { signal } = controller;
-
-  node.addEventListener(
-    "wheel",
-    (e) => {
-      e.preventDefault();
-      const delta = e.deltaY * WHEEL_UNIT[e.deltaMode];
-      const unit = e.ctrlKey ? PINCH_PX_PER_DOUBLE : WHEEL_PX_PER_DOUBLE;
-      // At most double or half, as a notch with Ctrl is not a pinch.
-      const level = Math.min(1, Math.max(-1, -delta / unit));
-      zoom(2 ** level, e.clientX, e.clientY);
-    },
-    { signal, passive: false },
-  );
-
-  let gestureScale = 1;
   node.addEventListener(
     "gesturestart",
     (e) => {
       e.preventDefault();
-      gestureScale = 1;
+      const map = getMap();
+      if (!map) return;
+      startZoom = map.getZoom();
+      // Follow the fingers instead of moving in steps.
+      map.options.zoomSnap = 0;
     },
     { signal },
   );
@@ -111,72 +90,51 @@ const show = (node: HTMLElement, img: HTMLImageElement, animated: boolean) => {
     (e) => {
       e.preventDefault();
       const { scale, clientX, clientY } = e as GestureEvent;
-      zoom(scale / gestureScale, clientX, clientY);
-      gestureScale = scale;
-    },
-    { signal },
-  );
-
-  let last = { x: 0, y: 0 };
-  node.addEventListener(
-    "pointerdown",
-    (e) => {
-      if (e.button !== 0) return;
-      node.setPointerCapture(e.pointerId);
-      last = { x: e.clientX, y: e.clientY };
+      const level = Math.max(0, startZoom + Math.log2(scale));
+      // The view fills the window, so the coordinates are the same.
+      getMap()?.setZoomAround(
+        L.point(clientX, clientY),
+        Math.min(MAX_ZOOM, level),
+        { animate: false },
+      );
     },
     { signal },
   );
   node.addEventListener(
-    "pointermove",
+    "gestureend",
     (e) => {
-      if (!node.hasPointerCapture(e.pointerId)) return;
-      update(pan(view, e.clientX - last.x, e.clientY - last.y, image, area));
-      last = { x: e.clientX, y: e.clientY };
-    },
-    { signal },
-  );
-
-  node.addEventListener("dblclick", reset, { signal });
-
-  const move = (dx: number, dy: number) =>
-    update(pan(view, dx * PAN_STEP, dy * PAN_STEP, image, area));
-
-  const keys: Record<string, () => void> = {
-    "+": () => zoom(KEY_ZOOM),
-    "=": () => zoom(KEY_ZOOM),
-    "-": () => zoom(1 / KEY_ZOOM),
-    "0": reset,
-    ArrowLeft: () => move(1, 0),
-    ArrowRight: () => move(-1, 0),
-    ArrowUp: () => move(0, 1),
-    ArrowDown: () => move(0, -1),
-  };
-  window.addEventListener(
-    "keydown",
-    (e) => {
-      if (e.ctrlKey || e.metaKey || e.altKey || !keys[e.key]) return;
       e.preventDefault();
-      keys[e.key]();
+      const map = getMap();
+      if (map) map.options.zoomSnap = ZOOM_STEP;
     },
     { signal },
   );
+};
 
+/** Shows `img` in `node`. Returns a function to remove it. */
+const show = (node: HTMLElement, img: HTMLImageElement) => {
+  let map: L.Map | undefined;
+
+  const remove = () => {
+    map?.off();
+    map?.remove();
+    map = undefined;
+  };
+
+  // Also called once right after observe().
   const resizeObserver = new ResizeObserver(() => {
-    area = { width: node.clientWidth, height: node.clientHeight };
-    view = fit(image, area);
-    // Draw at once: waiting for the next frame would stretch the canvas.
-    draw();
+    remove();
+    map = createMap(node, img);
   });
   resizeObserver.observe(node);
 
-  node.replaceChildren(animated ? img : canvas);
-  draw();
+  const controller = new AbortController();
+  handlePinch(node, () => map, controller.signal);
 
   return () => {
     controller.abort();
     resizeObserver.disconnect();
-    cancelAnimationFrame(frame);
+    remove();
   };
 };
 
@@ -186,40 +144,53 @@ type Props = {
 
 export const View = memo(({ url }: Props) => {
   const nodeRef = useRef<HTMLDivElement>(null);
+  const removeRef = useRef<(() => void) | undefined>(undefined);
 
   useEffect(() => {
     const node = nodeRef.current;
-    if (!node || !url) {
-      node?.replaceChildren();
-      return;
-    }
+    if (!node) return;
 
     let canceled = false;
-    let cleanup: (() => void) | undefined;
+
+    const replace = (img?: HTMLImageElement) => {
+      if (canceled) return;
+      removeRef.current?.();
+      removeRef.current = img && show(node, img);
+    };
 
     const load = async () => {
+      if (!url) {
+        replace();
+        return;
+      }
+
       const img = new Image();
-      img.draggable = false;
-      img.alt = "";
       img.src = imageUrl(url);
 
       // Until the image is ready, the previous one stays.
       try {
-        const [animated] = await Promise.all([isAnimated(url), img.decode()]);
-        if (!canceled) cleanup = show(node, img, animated);
+        await img.decode();
+        replace(img);
       } catch (err) {
         console.error(err);
         // The file is broken. Do not leave the previous image under its name.
-        if (!canceled) node.replaceChildren();
+        replace();
       }
     };
     load();
 
     return () => {
       canceled = true;
-      cleanup?.();
     };
   }, [url]);
+
+  useEffect(
+    () => () => {
+      removeRef.current?.();
+      removeRef.current = undefined;
+    },
+    [],
+  );
 
   return <div className={url ? "view" : "view init"} ref={nodeRef} />;
 });
