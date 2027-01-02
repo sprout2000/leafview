@@ -31,7 +31,9 @@ Animated JPEG XL images are shown as still images. So are animated AVIF images o
 
 ## :inbox_tray: Download
 
-Binaries of _LeafView_ are not distributed. Please [build it from source](#hammer_and_wrench-building-from-source).
+Binaries of this branch (`tauri`) are not distributed. Please [build it from source](#hammer_and_wrench-building-from-source).
+
+Binaries of the Electron version (`main` branch) are available on the [Releases page](https://github.com/sprout2000/leafview/releases).
 
 ## :green_book: Usage
 
