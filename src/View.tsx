@@ -9,10 +9,6 @@ import "./View.scss";
 /** The size of SVG images that do not specify theirs. */
 const DEFAULT_SIZE = { width: 300, height: 150 };
 
-/** Zoom level 0 is the whole image, and each level doubles the size. */
-const ZOOM_STEP = 0.3;
-const MAX_ZOOM = 6;
-
 /** Not a standard event; only WebKit on macOS has it. */
 type GestureEvent = UIEvent & {
   scale: number;
@@ -37,10 +33,9 @@ const createMap = (node: HTMLElement, img: HTMLImageElement) => {
 
   const map = L.map(node, {
     maxBounds: bounds,
-    maxZoom: MAX_ZOOM,
     crs: L.CRS.Simple,
-    zoomDelta: ZOOM_STEP,
-    zoomSnap: ZOOM_STEP,
+    zoomDelta: 0.3,
+    zoomSnap: 0.3,
     wheelPxPerZoomLevel: 360,
     doubleClickZoom: false,
     zoomControl: false,
@@ -49,10 +44,9 @@ const createMap = (node: HTMLElement, img: HTMLImageElement) => {
     trackResize: false,
   }).setView(bounds.getCenter(), 0);
 
-  const reset = () => map.setView(bounds.getCenter(), 0);
-  map.on("dblclick", reset);
+  map.on("dblclick", () => map.setView(bounds.getCenter(), 0));
   map.on("keydown", (e) => {
-    if (e.originalEvent.key === "0") reset();
+    if (e.originalEvent.key === "0") map.setZoom(0);
   });
 
   // Leaflet also takes an <img>, which saves loading the image again.
@@ -65,50 +59,36 @@ const createMap = (node: HTMLElement, img: HTMLImageElement) => {
   return map;
 };
 
-/** Zooms with a pinch on a trackpad, which Leaflet does not support there. */
-const handlePinch = (
-  node: HTMLElement,
-  getMap: () => L.Map | undefined,
-  signal: AbortSignal,
-) => {
-  let startZoom = 0;
+/**
+ * Turns a pinch on a trackpad into wheel events, which Leaflet handles.
+ * Chromium sends the same events by itself, but WebKit on macOS does not.
+ */
+const handlePinch = (node: HTMLElement, signal: AbortSignal) => {
+  let lastScale = 1;
 
-  node.addEventListener(
-    "gesturestart",
-    (e) => {
-      e.preventDefault();
-      const map = getMap();
-      if (!map) return;
-      startZoom = map.getZoom();
-      // Follow the fingers instead of moving in steps.
-      map.options.zoomSnap = 0;
-    },
-    { signal },
-  );
-  node.addEventListener(
-    "gesturechange",
-    (e) => {
-      e.preventDefault();
-      const { scale, clientX, clientY } = e as GestureEvent;
-      const level = Math.max(0, startZoom + Math.log2(scale));
-      // The view fills the window, so the coordinates are the same.
-      getMap()?.setZoomAround(
-        L.point(clientX, clientY),
-        Math.min(MAX_ZOOM, level),
-        { animate: false },
+  const onGesture = (e: Event) => {
+    e.preventDefault();
+    const { type, scale, clientX, clientY } = e as GestureEvent;
+
+    if (type === "gesturechange") {
+      node.dispatchEvent(
+        new WheelEvent("wheel", {
+          bubbles: true,
+          cancelable: true,
+          ctrlKey: true,
+          clientX,
+          clientY,
+          // The same amount as in Chromium.
+          deltaY: -100 * Math.log(scale / lastScale),
+        }),
       );
-    },
-    { signal },
-  );
-  node.addEventListener(
-    "gestureend",
-    (e) => {
-      e.preventDefault();
-      const map = getMap();
-      if (map) map.options.zoomSnap = ZOOM_STEP;
-    },
-    { signal },
-  );
+    }
+    lastScale = type === "gesturechange" ? scale : 1;
+  };
+
+  for (const type of ["gesturestart", "gesturechange", "gestureend"]) {
+    node.addEventListener(type, onGesture, { signal });
+  }
 };
 
 /** Shows `img` in `node`. Returns a function to remove it. */
@@ -129,7 +109,7 @@ const show = (node: HTMLElement, img: HTMLImageElement) => {
   resizeObserver.observe(node);
 
   const controller = new AbortController();
-  handlePinch(node, () => map, controller.signal);
+  handlePinch(node, controller.signal);
 
   return () => {
     controller.abort();
