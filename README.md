@@ -25,18 +25,18 @@ _Image by <a href="https://pixabay.com/users/jplenio-7645255/?utm_source=link-at
 
 | Format     | Extensions         |      macOS      |     Windows     |      Linux      | Animation                    |
 | :--------- | :----------------- | :-------------: | :-------------: | :-------------: | :--------------------------- |
-| JPEG       | `jpg` `jpeg` `jpe` |        ✓        |        ✓        |        ✓        | -                            |
-| PNG / APNG | `png` `apng`       |        ✓        |        ✓        |        ✓        | Yes                          |
-| GIF        | `gif`              |        ✓        |        ✓        |        ✓        | Yes                          |
-| WebP       | `webp`             |        ✓        |        ✓        |        ✓        | Yes                          |
-| BMP        | `bmp`              |        ✓        |        ✓        |        ✓        | -                            |
-| ICO        | `ico`              |        ✓        |        ✓        |        ✓        | -                            |
-| SVG        | `svg`              |        ✓        |        ✓        |        ✓        | Yes                          |
-| AVIF       | `avif`             |        ✓        |        ✓        | ✓ _(converted)_ | Yes _(still image on Linux)_ |
-| TIFF       | `tif` `tiff`       | ✓ _(converted)_ | ✓ _(converted)_ | ✓ _(converted)_ | - _(first page only)_        |
-| ICNS       | `icns`             | ✓ _(converted)_ | ✓ _(converted)_ | ✓ _(converted)_ | - _(largest icon only)_      |
-| JPEG XL    | `jxl`              | ✓ _(converted)_ | ✓ _(converted)_ | ✓ _(converted)_ | No _(still image)_           |
-| HEIC       | `heic` `heif`      |        ✓        |        -        |        -        | -                            |
+| JPEG       | `jpg` `jpeg` `jpe` |       ✅        |       ✅        |       ✅        | -                            |
+| PNG / APNG | `png` `apng`       |       ✅        |       ✅        |       ✅        | Yes                          |
+| GIF        | `gif`              |       ✅        |       ✅        |       ✅        | Yes                          |
+| WebP       | `webp`             |       ✅        |       ✅        |       ✅        | Yes                          |
+| BMP        | `bmp`              |       ✅        |       ✅        |       ✅        | -                            |
+| ICO        | `ico`              |       ✅        |       ✅        |       ✅        | -                            |
+| SVG        | `svg`              |       ✅        |       ✅        |       ✅        | Yes                          |
+| AVIF       | `avif`             |       ✅        |       ✅        | ✅ _(converted)_ | Yes _(still image on Linux)_ |
+| TIFF       | `tif` `tiff`       | ✅ _(converted)_ | ✅ _(converted)_ | ✅ _(converted)_ | - _(first page only)_        |
+| ICNS       | `icns`             | ✅ _(converted)_ | ✅ _(converted)_ | ✅ _(converted)_ | - _(largest icon only)_      |
+| JPEG XL    | `jxl`              | ✅ _(converted)_ | ✅ _(converted)_ | ✅ _(converted)_ | No _(still image)_           |
+| HEIC       | `heic` `heif`      |       ✅        |        -        |        -        | -                            |
 
 - _Converted_ images are turned into PNG by _LeafView_. The others are shown by the webview of the OS as they are.
 - The format is recognized by the content of the file, so images with other extensions can be opened as well.
