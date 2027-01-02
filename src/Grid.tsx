@@ -20,10 +20,8 @@ export const Grid = memo((props: Props) => {
   const currentRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
-    currentRef.current?.scrollIntoView({
-      behavior: "smooth",
-      block: "center",
-    });
+    // Not smooth: a click during the animation would hit another image.
+    currentRef.current?.scrollIntoView({ block: "center" });
   }, []);
 
   return (

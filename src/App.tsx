@@ -132,7 +132,11 @@ export const App = () => {
   }, [handleOpen]);
 
   return (
-    <div className={grid ? "container grid" : "container"}>
+    // The key keeps the scroll position of the grid from affecting the image.
+    <div
+      key={grid ? "grid" : "view"}
+      className={grid ? "container grid" : "container"}
+    >
       {grid ? (
         <Grid
           url={url}

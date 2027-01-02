@@ -34,6 +34,26 @@ fn compare(a: &str, b: &str) -> Ordering {
     COLLATOR.compare(a, b).then_with(|| a.cmp(b))
 }
 
+/// Returns the position of `image` or, as an error, where it would be.
+///
+/// macOS may give the name of a file in another Unicode normalization form
+/// than the folder does. The collator sees no difference between the two.
+fn find(images: &[String], image: &str) -> Result<usize, usize> {
+    images
+        .binary_search_by(|item| compare(item, image))
+        .or_else(|index| {
+            [index.checked_sub(1), Some(index)]
+                .into_iter()
+                .flatten()
+                .find(|&i| {
+                    images
+                        .get(i)
+                        .is_some_and(|item| COLLATOR.compare(item, image).is_eq())
+                })
+                .ok_or(index)
+        })
+}
+
 #[derive(Debug, PartialEq, Serialize)]
 pub struct Folder {
     /// Sorted, and never empty.
@@ -54,24 +74,23 @@ impl Folder {
 
     fn new(mut images: Vec<String>, image: &str) -> Option<Self> {
         images.sort_by(|a, b| compare(a, b));
-        let index = images.partition_point(|item| compare(item, image).is_lt());
+        let (Ok(index) | Err(index)) = find(&images, image);
         let current = images.get(index).or(images.first())?.clone();
         Some(Self { images, current })
     }
 
     /// Returns the image after `image`, which may be gone. Wraps around.
     pub fn next(&self, image: &str) -> &str {
-        let index = self
-            .images
-            .partition_point(|item| compare(item, image).is_le());
+        let index = match find(&self.images, image) {
+            Ok(index) => index + 1,
+            Err(index) => index,
+        };
         self.images.get(index).unwrap_or(&self.images[0])
     }
 
     /// Returns the image before `image`, which may be gone. Wraps around.
     pub fn prev(&self, image: &str) -> &str {
-        let index = self
-            .images
-            .partition_point(|item| compare(item, image).is_lt());
+        let (Ok(index) | Err(index)) = find(&self.images, image);
         let last = self.images.len() - 1;
         &self.images[index.checked_sub(1).unwrap_or(last)]
     }
@@ -116,5 +135,17 @@ mod tests {
         assert_eq!(folder("/a/img5.png").next("/a/img5.png"), "/a/img10.png");
         assert_eq!(folder("/a/img5.png").prev("/a/img5.png"), "/a/IMG2.png");
         assert_eq!(Folder::new(Vec::new(), "/a/img1.png"), None);
+    }
+
+    #[test]
+    fn finds_names_in_another_normalization_form() {
+        let (composed, decomposed) = ("/a/\u{304c}.png", "/a/\u{304b}\u{3099}.png");
+        for (stored, given) in [(composed, decomposed), (decomposed, composed)] {
+            let images = ["/a/1.png", stored, "/a/\u{3093}.png"];
+            let folder = Folder::new(images.map(String::from).to_vec(), given).unwrap();
+            assert_eq!(folder.current, stored);
+            assert_eq!(folder.next(given), "/a/\u{3093}.png");
+            assert_eq!(folder.prev(given), "/a/1.png");
+        }
     }
 }
