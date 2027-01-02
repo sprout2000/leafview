@@ -23,9 +23,26 @@ _Image by <a href="https://pixabay.com/users/jplenio-7645255/?utm_source=link-at
 
 ### Supported Formats
 
-AVIF, BMP, GIF, ICNS, ICO, JPEG, JPEG XL, PNG, SVG, TIFF and WebP. HEIC on macOS only.
+| Format     | Extensions         |      macOS      |     Windows     |      Linux      | Animation                    |
+| :--------- | :----------------- | :-------------: | :-------------: | :-------------: | :--------------------------- |
+| JPEG       | `jpg` `jpeg` `jpe` |        ✓        |        ✓        |        ✓        | -                            |
+| PNG / APNG | `png` `apng`       |        ✓        |        ✓        |        ✓        | Yes                          |
+| GIF        | `gif`              |        ✓        |        ✓        |        ✓        | Yes                          |
+| WebP       | `webp`             |        ✓        |        ✓        |        ✓        | Yes                          |
+| BMP        | `bmp`              |        ✓        |        ✓        |        ✓        | -                            |
+| ICO        | `ico`              |        ✓        |        ✓        |        ✓        | -                            |
+| SVG        | `svg`              |        ✓        |        ✓        |        ✓        | Yes                          |
+| AVIF       | `avif`             |        ✓        |        ✓        | ✓ _(converted)_ | Yes _(still image on Linux)_ |
+| TIFF       | `tif` `tiff`       | ✓ _(converted)_ | ✓ _(converted)_ | ✓ _(converted)_ | - _(first page only)_        |
+| ICNS       | `icns`             | ✓ _(converted)_ | ✓ _(converted)_ | ✓ _(converted)_ | - _(largest icon only)_      |
+| JPEG XL    | `jxl`              | ✓ _(converted)_ | ✓ _(converted)_ | ✓ _(converted)_ | No _(still image)_           |
+| HEIC       | `heic` `heif`      |        ✓        |        -        |        -        | -                            |
 
-Animated JPEG XL images are shown as still images. So are animated AVIF images on Linux.
+- _Converted_ images are turned into PNG by _LeafView_. The others are shown by the webview of the OS as they are.
+- The format is recognized by the content of the file, so images with other extensions can be opened as well.
+- Most animated images are shown as still images in the grid view.
+- AVIF and HEIC on macOS depend on the version of the OS _(about Safari 16 or later for AVIF, and Safari 17 or later for HEIC)_.
+- Camera RAW, PSD, PDF, JPEG 2000 and compressed SVG (`svgz`) are not supported.
 
 <img width="480" alt="2023-07-13-171712" src="./assets/grid-view.webp">
 
