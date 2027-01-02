@@ -2,20 +2,15 @@ import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { useCallback, useEffect, useEffectEvent, useState } from "react";
 
 import {
+  getNeighbor,
   isImage,
   moveToTrash,
-  readFolderOf,
+  readFolder,
   runAction,
   setCurrentImage,
   takePendingFile,
 } from "./api";
 import { Grid } from "./Grid";
-import {
-  getImageAfterRemoval,
-  getNextImage,
-  getPrevImage,
-  sortImages,
-} from "./imageUtils";
 import { ToolBar } from "./ToolBar";
 import { useTauriEvent } from "./useTauriEvent";
 import { View } from "./View";
@@ -29,94 +24,66 @@ export const App = () => {
   const [grid, setGrid] = useState(false);
   const [imgList, setImgList] = useState<string[]>([]);
 
-  /**
-   * Returns the sorted images in the folder of `filepath`.
-   *
-   * Goes back to the initial screen and resolves with undefined when the
-   * folder has no images or cannot be read, or, with `mustInclude`, when
-   * `filepath` is no longer in it.
-   */
-  const readImages = useCallback(
-    async (filepath: string, mustInclude = false) => {
-      const folder = await readFolderOf(filepath).catch(() => undefined);
-      const images = folder?.images ?? [];
-
-      if (images.length === 0 || (mustInclude && !images.includes(filepath))) {
-        setUrl("");
-        setGrid(false);
-        setImgList([]);
-        return undefined;
-      }
-
-      return sortImages(images);
-    },
-    [],
-  );
+  /** Shows the image, or goes back to the initial screen without one. */
+  const show = useCallback((image: string | null) => {
+    setUrl(image ?? "");
+    if (!image) setGrid(false);
+  }, []);
 
   const handleNext = useCallback(async () => {
     if (!url) return;
     setGrid(false);
-
-    const list = await readImages(url);
-    if (list) setUrl(getNextImage(list, url));
-  }, [url, readImages]);
+    show(await getNeighbor(url, "next"));
+  }, [url, show]);
 
   const handlePrev = useCallback(async () => {
     if (!url) return;
     setGrid(false);
+    show(await getNeighbor(url, "prev"));
+  }, [url, show]);
 
-    const list = await readImages(url);
-    if (list) setUrl(getPrevImage(list, url));
-  }, [url, readImages]);
+  /** Updates the grid, and the image if it is gone. */
+  const refresh = useCallback(async () => {
+    const folder = await readFolder(url);
+    setImgList(folder?.images ?? []);
+    // Otherwise, this would undo a move to another image in the meantime.
+    if (folder?.current !== url) show(folder?.current ?? null);
+    return folder !== null;
+  }, [url, show]);
 
   const handleRemove = useCallback(async () => {
     if (!url) return;
 
-    const list = await readImages(url, true);
-    if (!list) return;
-
+    // The grid is updated by "dir-changed".
     try {
-      await moveToTrash(url);
+      show(await moveToTrash(url));
     } catch (err) {
       console.error(err);
-      return;
     }
-
-    const newList = await readImages(url);
-    if (!newList) return;
-
-    setImgList(newList);
-    setUrl(getImageAfterRemoval(newList, url));
-  }, [url, readImages]);
+  }, [url, show]);
 
   const handleToggleGrid = useCallback(async () => {
     if (!url) return;
 
-    const list = await readImages(url, true);
-    if (!list) return;
+    if (grid) {
+      setGrid(false);
+    } else if (await refresh()) {
+      setGrid(true);
+    }
+  }, [grid, url, refresh]);
 
-    setImgList(list);
-    setGrid(!grid);
-  }, [grid, url, readImages]);
-
-  const handleClickThumb = async (
+  const handleClickThumb = (
     e: React.MouseEvent<HTMLButtonElement, MouseEvent>,
     item: string,
   ) => {
     // not to emit onClickBlank()
     e.stopPropagation();
 
-    const list = await readImages(item, true);
-    if (!list) return;
-
     setUrl(item);
     setGrid(false);
   };
 
-  const handleClickBlank = async () => {
-    const list = await readImages(url, true);
-    if (list) setGrid(false);
-  };
+  const handleClickBlank = () => setGrid(false);
 
   // A file was chosen in the dialog, or opened from the OS.
   const handleOpen = useCallback(async () => {
@@ -127,24 +94,9 @@ export const App = () => {
     setUrl(filepath);
   }, []);
 
-  // Files in the folder were added, removed or renamed outside the app.
-  const handleDirChanged = async (changedDir: string) => {
-    if (!url) return;
-
-    const folder = await readFolderOf(url).catch(() => undefined);
-    // Ignore events from the folder watched before moving to another one.
-    if (folder && folder.dir !== changedDir) return;
-
-    const list = await readImages(url);
-    if (!list) return;
-
-    // Keep the thumbnails in sync with the folder.
-    setImgList(list);
-
-    // The current image was removed: show the next one.
-    if (!list.includes(url)) {
-      setUrl(getImageAfterRemoval(list, url));
-    }
+  // Files in the folder were added, removed or renamed.
+  const handleDirChanged = () => {
+    if (url) refresh();
   };
 
   const handleDrop = useEffectEvent(async (filepath: string) => {

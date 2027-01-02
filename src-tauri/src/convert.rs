@@ -1,4 +1,4 @@
-//! Converts images that the webview cannot show into PNG.
+//! Converts images that the webview cannot show into PNG, and makes thumbnails.
 
 use std::{
     error::Error,
@@ -10,8 +10,13 @@ use std::{
 use image::{
     DynamicImage, ImageDecoder, ImageEncoder, Limits, RgbaImage,
     codecs::{
-        png::{CompressionType, FilterType, PngEncoder},
+        bmp::BmpDecoder,
+        gif::GifDecoder,
+        ico::IcoDecoder,
+        jpeg::JpegDecoder,
+        png::{CompressionType, FilterType, PngDecoder, PngEncoder},
         tiff::TiffDecoder,
+        webp::WebPDecoder,
     },
 };
 use jxl_oxide::integration::JxlDecoder;
@@ -37,23 +42,39 @@ pub fn needs_conversion(format: Format) -> bool {
     }
 }
 
-pub fn to_png(path: &Path, format: Format, thumbnail: bool) -> Result<Vec<u8>> {
+pub fn to_png(path: &Path, format: Format) -> Result<Vec<u8>> {
+    let (image, icc) = read(path, format)?;
+    encode(image, icc)
+}
+
+/// Fails for SVG, HEIC and, except on Linux, AVIF: only the webview can show
+/// them.
+pub fn to_thumbnail(path: &Path, format: Format) -> Result<Vec<u8>> {
+    let (mut image, icc) = read(path, format)?;
+    if image.width().max(image.height()) > THUMB_SIZE {
+        image = image.thumbnail(THUMB_SIZE, THUMB_SIZE);
+    }
+    encode(image, icc)
+}
+
+/// Reads the first frame of the image.
+fn read(path: &Path, format: Format) -> Result<(DynamicImage, Option<Vec<u8>>)> {
     let reader = BufReader::new(File::open(path)?);
 
-    let (mut image, icc) = match format {
+    Ok(match format {
+        Format::Bmp => decode(BmpDecoder::new(reader)?)?,
+        Format::Gif => decode(GifDecoder::new(reader)?)?,
+        Format::Ico => decode(IcoDecoder::new(reader)?)?,
+        Format::Jpeg => decode(JpegDecoder::new(reader)?)?,
+        Format::Png => decode(PngDecoder::new(reader)?)?,
+        Format::Webp => decode(WebPDecoder::new(reader)?)?,
         Format::Tiff => decode(TiffDecoder::new(reader)?)?,
         Format::Jxl => decode(JxlDecoder::new(reader)?)?,
         #[cfg(target_os = "linux")]
         Format::Avif => decode(image::codecs::avif::AvifDecoder::new(reader)?)?,
         Format::Icns => (decode_icns(reader)?, None),
-        _ => return Err("no conversion for this format".into()),
-    };
-
-    if thumbnail && image.width().max(image.height()) > THUMB_SIZE {
-        image = image.thumbnail(THUMB_SIZE, THUMB_SIZE);
-    }
-
-    encode(image, icc)
+        _ => return Err("no decoder for this format".into()),
+    })
 }
 
 fn decode(mut decoder: impl ImageDecoder) -> Result<(DynamicImage, Option<Vec<u8>>)> {
@@ -103,7 +124,13 @@ fn encode(image: DynamicImage, icc: Option<Vec<u8>>) -> Result<Vec<u8>> {
         CompressionType::Uncompressed,
         FilterType::NoFilter,
     );
-    if let Some(icc) = icc {
+    // The decoders have converted CMYK to RGB, so a CMYK profile is wrong here.
+    let color_space: &[u8] = if image.color().has_color() {
+        b"RGB "
+    } else {
+        b"GRAY"
+    };
+    if let Some(icc) = icc.filter(|icc| icc.get(16..20) == Some(color_space)) {
         // Without the profile, the image is shown as sRGB.
         let _ = encoder.set_icc_profile(icc);
     }
@@ -114,4 +141,28 @@ fn encode(image: DynamicImage, icc: Option<Vec<u8>>) -> Result<Vec<u8>> {
         image.color().into(),
     )?;
     Ok(png.into_inner())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn makes_small_thumbnails() {
+        let path = std::env::temp_dir().join(format!("leafview-thumb-{}", std::process::id()));
+        let size = |png: Vec<u8>| {
+            let image = image::load_from_memory(&png).unwrap();
+            (image.width(), image.height())
+        };
+
+        for (width, height, expected) in [(1000, 500, (256, 128)), (40, 30, (40, 30))] {
+            let png = encode(DynamicImage::new_rgb16(width, height), None).unwrap();
+            std::fs::write(&path, png).unwrap();
+            let thumbnail = to_thumbnail(&path, Format::Png).unwrap();
+            assert_eq!(size(thumbnail), expected);
+        }
+
+        assert!(to_thumbnail(&path, Format::Svg).is_err());
+        std::fs::remove_file(&path).unwrap();
+    }
 }

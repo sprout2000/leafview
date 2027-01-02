@@ -13,7 +13,8 @@ export type Action =
   | "close"
   | "about";
 
-type Folder = { dir: string; images: string[] };
+/** See src-tauri/src/folder.rs. */
+type Folder = { images: string[]; current: string };
 
 export const runAction = (action: Action) =>
   invoke<void>("run_action", { action });
@@ -27,12 +28,17 @@ export const isImage = (path: string) => invoke<boolean>("is_image", { path });
 export const isAnimated = (path: string) =>
   invoke<boolean>("is_animated", { path });
 
-/** Rejects when the folder cannot be read. The images are not sorted. */
-export const readFolderOf = (path: string) =>
-  invoke<Folder>("read_folder_of", { path });
+/** Resolves with null when the folder has no images or cannot be read. */
+export const readFolder = (path: string) =>
+  invoke<Folder | null>("read_folder", { path });
 
+/** Resolves with null as readFolder does. */
+export const getNeighbor = (path: string, direction: "next" | "prev") =>
+  invoke<string | null>("neighbor", { path, direction });
+
+/** Resolves with the image to show next, or null when there is none. */
 export const moveToTrash = (path: string) =>
-  invoke<void>("move_to_trash", { path });
+  invoke<string | null>("move_to_trash", { path });
 
 export const setCurrentImage = (path: string) =>
   invoke<void>("set_current_image", { path });
@@ -40,5 +46,5 @@ export const setCurrentImage = (path: string) =>
 /** The URL of an image, served by src-tauri/src/protocol.rs. */
 export const imageUrl = (path: string) => convertFileSrc(path, "image");
 
-/** May be smaller than the image, when it has to be converted. */
+/** The URL of a small, still version of the image. */
 export const thumbnailUrl = (path: string) => `${imageUrl(path)}?thumb`;

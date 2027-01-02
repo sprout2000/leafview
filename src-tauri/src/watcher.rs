@@ -21,7 +21,7 @@ impl DirWatcher {
     pub fn watch(
         &mut self,
         dir: &Path,
-        on_change: impl Fn(&Path) + Send + 'static,
+        on_change: impl Fn() + Send + 'static,
     ) -> notify::Result<()> {
         if self.current.as_ref().is_some_and(|(path, _)| path == dir) {
             return Ok(());
@@ -38,7 +38,6 @@ impl DirWatcher {
         watcher.watch(dir, RecursiveMode::NonRecursive)?;
 
         // Ends when the watcher, which owns the sender, is dropped.
-        let path = dir.to_path_buf();
         thread::spawn(move || {
             while receiver.recv().is_ok() {
                 loop {
@@ -48,7 +47,7 @@ impl DirWatcher {
                         Err(RecvTimeoutError::Disconnected) => return,
                     }
                 }
-                on_change(&path);
+                on_change();
             }
         });
 

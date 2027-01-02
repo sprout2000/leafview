@@ -12,10 +12,13 @@ tauri-build = { version = "2.8", features = [] }
 
 [dependencies]
 icns = "0.5"
-image = { version = "0.25", default-features = false, features = ["png", "tiff"] }
+icu_collator = "2"
+icu_locale_core = "2"
+image = { version = "0.25", default-features = false, features = ["bmp", "gif", "ico", "jpeg", "png", "tiff", "webp"] }
 jxl-oxide = { version = "0.12", features = ["image"] }
 notify = "9"
 percent-encoding = "2"
+rayon = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sys-locale = "0.3"

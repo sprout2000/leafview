@@ -4,6 +4,7 @@
 mod actions;
 mod convert;
 mod files;
+mod folder;
 mod i18n;
 #[cfg(target_os = "macos")]
 mod menu;
@@ -11,6 +12,7 @@ mod platform;
 mod protocol;
 mod settings;
 mod sniff;
+mod thumbnails;
 mod watcher;
 
 use std::{
@@ -18,7 +20,7 @@ use std::{
     sync::Mutex,
 };
 
-use serde::Serialize;
+use serde::Deserialize;
 use tauri::{
     AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
     webview::PageLoadEvent, window::Color,
@@ -26,6 +28,7 @@ use tauri::{
 use tauri_plugin_window_state::StateFlags;
 
 use actions::{Action, PendingFile};
+use folder::Folder;
 use settings::Settings;
 use watcher::DirWatcher;
 
@@ -59,25 +62,34 @@ fn is_animated(path: PathBuf) -> bool {
     files::format_of(&path).is_some_and(|format| sniff::is_animated(&path, format).unwrap_or(false))
 }
 
-#[derive(Serialize)]
-struct Folder {
-    dir: PathBuf,
-    images: Vec<String>,
+/// Returns the images in the folder of `path`, or None if there are none or
+/// the folder cannot be read.
+#[tauri::command(async)]
+fn read_folder(path: PathBuf) -> Option<Folder> {
+    Folder::of(&path).ok()?
 }
 
-/// Returns the images in the folder of `path`.
-#[tauri::command(async)]
-fn read_folder_of(path: PathBuf) -> Result<Folder, String> {
-    let dir = path.parent().ok_or("no parent folder")?;
-    let images = files::read_image_dir(dir).map_err(|err| err.to_string())?;
-    Ok(Folder {
-        dir: dir.to_path_buf(),
-        images,
-    })
+#[derive(Deserialize)]
+#[serde(rename_all = "lowercase")]
+enum Direction {
+    Next,
+    Prev,
 }
 
+/// Returns the image next to `path`, or None as `read_folder` does.
 #[tauri::command(async)]
-fn move_to_trash(app: AppHandle, path: PathBuf) -> Result<(), String> {
+fn neighbor(path: String, direction: Direction) -> Option<String> {
+    let folder = Folder::of(Path::new(&path)).ok()??;
+    let image = match direction {
+        Direction::Next => folder.next(&path),
+        Direction::Prev => folder.prev(&path),
+    };
+    Some(image.to_string())
+}
+
+/// Returns the image to show after the removal, or None if there is none.
+#[tauri::command(async)]
+fn move_to_trash(app: AppHandle, path: PathBuf) -> Result<Option<String>, String> {
     #[allow(unused_mut)]
     let mut context = trash::TrashContext::default();
     // The default asks for the permission to control Finder.
@@ -87,9 +99,13 @@ fn move_to_trash(app: AppHandle, path: PathBuf) -> Result<(), String> {
         context.set_delete_method(DeleteMethod::NsFileManager);
     }
 
-    context.delete(&path).map_err(|err| err.to_string())?;
-    app.run_on_main_thread(platform::beep)
-        .map_err(|err| err.to_string())
+    // If the file is already gone, just go on to the next image.
+    if path.exists() {
+        context.delete(&path).map_err(|err| err.to_string())?;
+        let _ = app.run_on_main_thread(platform::beep);
+    }
+
+    Ok(read_folder(path).map(Folder::into_current))
 }
 
 /// Called when another image is shown, or none (an empty path).
@@ -112,8 +128,8 @@ fn set_current_image(
     settings.update(|values| values.last_dir = Some(dir.to_path_buf()));
 
     let app = window.app_handle().clone();
-    if let Err(err) = watcher.watch(dir, move |dir| {
-        let _ = app.emit("dir-changed", dir);
+    if let Err(err) = watcher.watch(dir, move || {
+        let _ = app.emit("dir-changed", ());
     }) {
         eprintln!("{}: {err}", dir.display());
     }
@@ -179,7 +195,8 @@ fn main() {
             take_pending_file,
             is_image,
             is_animated,
-            read_folder_of,
+            read_folder,
+            neighbor,
             move_to_trash,
             set_current_image,
         ])

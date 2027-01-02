@@ -9,11 +9,11 @@ const getFileName = (filepath: string) => filepath.split(/[\\/]/).pop();
 type Props = {
   url: string;
   imgList: string[];
-  onClickBlank: () => Promise<void>;
+  onClickBlank: () => void;
   onClickThumb: (
     e: React.MouseEvent<HTMLButtonElement, MouseEvent>,
     item: string,
-  ) => Promise<void>;
+  ) => void;
 };
 
 export const Grid = memo((props: Props) => {
