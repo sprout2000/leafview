@@ -31,17 +31,7 @@ Animated JPEG XL images are shown as still images. So are animated AVIF images o
 
 ## :inbox_tray: Download
 
-<!-- ### :computer: macOS & GNU/Linux -->
-
-Download the latest version of _LeafView_ from the [Releases page](https://github.com/sprout2000/leafview/releases).
-
-<!-- ### :desktop_computer: Windows -->
-
-<!-- You can get _(or upgrade to)_ the latest version of _LeafView_ via [winget](https://github.com/microsoft/winget-cli): -->
-
-<!-- ```sh -->
-<!-- winget install sprout2000.LeafView -->
-<!-- ``` -->
+Binaries of _LeafView_ are not distributed. Please [build it from source](#hammer_and_wrench-building-from-source).
 
 ## :green_book: Usage
 
@@ -139,7 +129,7 @@ sudo apt install libdav1d-dev
 
 ```sh
 # 1. Clone this repo
-git clone https://github.com/sprout2000/leafview.git
+git clone -b tauri https://github.com/sprout2000/leafview.git
 
 # 2. Install dependencies
 cd leafview
