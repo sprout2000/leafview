@@ -1,0 +1,69 @@
+[package]
+name = "leafview"
+version = "5.0.0"
+description = "Minimalist image viewer based on Tauri"
+authors = ["sprout2000"]
+license = "MIT"
+repository = "https://github.com/sprout2000/leafview"
+edition = "2024"
+
+[build-dependencies]
+tauri-build = { version = "2.8", features = [] }
+
+[dependencies]
+icns = "0.5"
+image = { version = "0.25", default-features = false, features = ["png", "tiff"] }
+jxl-oxide = { version = "0.12", features = ["image"] }
+notify = "9"
+percent-encoding = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sys-locale = "0.3"
+tauri = { version = "2.13", features = [] }
+tauri-plugin-dialog = "2.9"
+tauri-plugin-opener = "2.7"
+tauri-plugin-window-state = "2.5"
+trash = "5"
+url = "2"
+
+# WebKitGTK of some distributions (e.g. Ubuntu) cannot show AVIF.
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.19"
+image = { version = "0.25", default-features = false, features = ["avif-native"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", features = ["NSApplication", "NSDocumentController", "NSGraphics", "NSResponder"] }
+objc2-foundation = { version = "0.3", features = ["NSString", "NSURL"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_System_Diagnostics_Debug", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+
+# Decoding images is very slow without optimization.
+[profile.dev.package]
+fdeflate = { opt-level = 2 }
+image = { opt-level = 2 }
+jxl-bitstream = { opt-level = 2 }
+jxl-coding = { opt-level = 2 }
+jxl-color = { opt-level = 2 }
+jxl-frame = { opt-level = 2 }
+jxl-grid = { opt-level = 2 }
+jxl-image = { opt-level = 2 }
+jxl-jbr = { opt-level = 2 }
+jxl-modular = { opt-level = 2 }
+jxl-oxide = { opt-level = 2 }
+jxl-oxide-common = { opt-level = 2 }
+jxl-render = { opt-level = 2 }
+jxl-threadpool = { opt-level = 2 }
+jxl-vardct = { opt-level = 2 }
+miniz_oxide = { opt-level = 2 }
+png = { opt-level = 2 }
+tiff = { opt-level = 2 }
+weezl = { opt-level = 2 }
+zune-core = { opt-level = 2 }
+zune-jpeg = { opt-level = 2 }
+
+[profile.release]
+codegen-units = 1
+lto = true
+strip = true

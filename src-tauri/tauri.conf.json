@@ -1,0 +1,116 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "LeafView",
+  "version": "../package.json",
+  "identifier": "jp.sprout2000.LeafView",
+  "build": {
+    "beforeDevCommand": "npm run vite:dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run vite:build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [],
+    "security": {
+      "csp": {
+        "default-src": "'self'",
+        "connect-src": "ipc: http://ipc.localhost",
+        "img-src": "'self' image: http://image.localhost",
+        "style-src": "'self' 'unsafe-inline'"
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "publisher": "sprout2000",
+    "category": "Photography",
+    "copyright": "© 2020-present sprout2000",
+    "license": "MIT",
+    "homepage": "https://github.com/sprout2000/leafview",
+    "shortDescription": "Minimalist image viewer",
+    "icon": [
+      "../assets/linux.png",
+      "../assets/icon.icns",
+      "../assets/icon.ico"
+    ],
+    "fileAssociations": [
+      {
+        "ext": ["avif"],
+        "mimeType": "image/avif",
+        "name": "AVIF image",
+        "role": "Viewer"
+      },
+      {
+        "ext": ["bmp"],
+        "mimeType": "image/bmp",
+        "name": "BMP image",
+        "role": "Viewer"
+      },
+      {
+        "ext": ["gif"],
+        "mimeType": "image/gif",
+        "name": "GIF image",
+        "role": "Viewer"
+      },
+      {
+        "ext": ["icns"],
+        "mimeType": "image/x-icns",
+        "name": "ICNS image",
+        "role": "Viewer"
+      },
+      {
+        "ext": ["ico"],
+        "mimeType": "image/vnd.microsoft.icon",
+        "name": "ICO image",
+        "role": "Viewer"
+      },
+      {
+        "ext": ["jpg", "jpeg", "jpe"],
+        "mimeType": "image/jpeg",
+        "name": "JPEG image",
+        "role": "Viewer"
+      },
+      {
+        "ext": ["jxl"],
+        "mimeType": "image/jxl",
+        "name": "JPEG XL image",
+        "role": "Viewer"
+      },
+      {
+        "ext": ["png", "apng"],
+        "mimeType": "image/png",
+        "name": "PNG image",
+        "role": "Viewer"
+      },
+      {
+        "ext": ["svg"],
+        "mimeType": "image/svg+xml",
+        "name": "SVG image",
+        "role": "Viewer"
+      },
+      {
+        "ext": ["tif", "tiff"],
+        "mimeType": "image/tiff",
+        "name": "TIFF image",
+        "role": "Viewer"
+      },
+      {
+        "ext": ["webp"],
+        "mimeType": "image/webp",
+        "name": "WebP image",
+        "role": "Viewer"
+      }
+    ],
+    "linux": {
+      "deb": { "depends": ["libdav1d7"], "section": "graphics" }
+    },
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "installerIcon": "../assets/installer.ico"
+      }
+    }
+  }
+}

@@ -1,0 +1,34 @@
+.container {
+  .view {
+    position: relative;
+    height: 100vh;
+    z-index: 0;
+    overflow: hidden;
+    background-color: transparent;
+    cursor: grab;
+    touch-action: none;
+
+    &:active {
+      cursor: grabbing;
+    }
+
+    &.init {
+      cursor: default;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    // Animated images are shown without a canvas.
+    img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      pointer-events: none;
+    }
+  }
+}

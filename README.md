@@ -3,7 +3,7 @@
 [![GitHub license](https://img.shields.io/github/license/sprout2000/leafview)](https://github.com/sprout2000/leafview/blob/main/LICENSE.md)
 ![GitHub contributors](https://img.shields.io/github/contributors/sprout2000/leafview)
 
-Minimalist image viewer based on [Leaflet.js](https://leafletjs.com/) and [Electron](https://www.electronjs.org/).
+Minimalist image viewer based on [Tauri](https://tauri.app/).
 
 <p align="center">
 <img width="640" alt="2023-07-13-171541" src="./assets/screenshot.webp">
@@ -18,8 +18,14 @@ _Image by <a href="https://pixabay.com/users/jplenio-7645255/?utm_source=link-at
 - Grid view
 - Remembers the last opened folder
 - Automatically picks up files added to or removed from the folder
+- Recognizes images by their content, whatever their extension is
 - Available in [20 languages](#globe_with_meridians-supported-languages)
-- Automatic updates _(macOS and Linux only)_
+
+### Supported Formats
+
+AVIF, BMP, GIF, ICNS, ICO, JPEG, JPEG XL, PNG, SVG, TIFF and WebP. HEIC on macOS only.
+
+Animated JPEG XL images are shown as still images. So are animated AVIF images on Linux.
 
 <img width="480" alt="2023-07-13-171712" src="./assets/grid-view.webp">
 
@@ -41,27 +47,36 @@ Download the latest version of _LeafView_ from the [Releases page](https://githu
 
 ### :keyboard: Keyboard Shortcuts
 
-|                                           Key                                           | Function         |
-| :-------------------------------------------------------------------------------------: | :--------------- |
-| <kbd>J</kbd>, <kbd>Ctrl</kbd>+<kbd>N</kbd>, <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>→</kbd> | Next Image       |
-| <kbd>K</kbd>, <kbd>Ctrl</kbd>+<kbd>P</kbd>, <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>←</kbd> | Previous Image   |
-|                                      <kbd>+</kbd>                                       | Zoom In          |
-|                                      <kbd>-</kbd>                                       | Zoom Out         |
-|                                      <kbd>0</kbd>                                       | Reset Zoom       |
-|                   <kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd>                   | Pan              |
-|                    <kbd>Fn</kbd>+<kbd>Delete</kbd> or <kbd>Del</kbd>                    | Move to Trash    |
-|                       <kbd>H</kbd>, <kbd>Ctrl</kbd>+<kbd>G</kbd>                        | Toggle Grid View |
+Windows and Linux have no menu bar. Use the toolbar and these shortcuts.
+
+|                                           Key                                           | Function          |
+| :-------------------------------------------------------------------------------------: | :---------------- |
+|                       <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>O</kbd>                       | Open...           |
+| <kbd>J</kbd>, <kbd>Ctrl</kbd>+<kbd>N</kbd>, <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>→</kbd> | Next Image        |
+| <kbd>K</kbd>, <kbd>Ctrl</kbd>+<kbd>P</kbd>, <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>←</kbd> | Previous Image    |
+|                                      <kbd>+</kbd>                                       | Zoom In           |
+|                                      <kbd>-</kbd>                                       | Zoom Out          |
+|                                      <kbd>0</kbd>                                       | Reset Zoom        |
+|                   <kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd>                   | Pan               |
+|                    <kbd>Fn</kbd>+<kbd>Delete</kbd> or <kbd>Del</kbd>                    | Move to Trash     |
+|                       <kbd>H</kbd>, <kbd>Ctrl</kbd>+<kbd>G</kbd>                        | Toggle Grid View  |
+|                       <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>T</kbd>                       | Toggle Dark Mode  |
+|                          <kbd>F11</kbd> _(Windows and Linux)_                           | Toggle Fullscreen |
+|                       <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>M</kbd>                       | Minimize          |
+|                       <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>W</kbd>                       | Close             |
+|                       <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>I</kbd>                       | About LeafView    |
 
 ### :computer_mouse: Mouse Controls
 
-|    Mouse     | Function          |
-| :----------: | :---------------- |
-|     Drag     | Pan               |
-|    Wheel     | Zoom In/Out       |
-| Double-click | Reset Zoom        |
-| Right-click  | Show Context Menu |
+|    Mouse     | Function    |
+| :----------: | :---------- |
+|     Drag     | Pan         |
+|    Wheel     | Zoom In/Out |
+| Double-click | Reset Zoom  |
 
 ## :globe_with_meridians: Supported Languages
+
+_LeafView_ uses the language of the OS, or English if it is not in this list.
 
 | Language         |  Code   |
 | :--------------- | :-----: |
@@ -90,20 +105,18 @@ Download the latest version of _LeafView_ from the [Releases page](https://githu
 
 You can easily contribute to this repository by providing a translation.
 
-1. Create `{language_code}.json` _(e.g. `nl.json`)_ in `src/locales`, based on `en.json`. It must have the same keys as `en.json`.
-2. Import the file and add the language to `languages` in `src/languages.ts`.
+1. Create `{language_code}.json` _(e.g. `nl.json`)_ in `src-tauri/locales`, based on `en.json`. It must have the same keys as `en.json`.
+2. Add the language to `LOCALES` in `src-tauri/src/i18n.rs`.
 
 ```diff
-+ import nl from "./locales/nl.json";
-
-  export const languages: Language[] = [
+  const LOCALES: &[(&str, &str)] = &[
     ...
-+   { code: "nl", label: "Nederlands", translation: nl },
++   ("nl", include_str!("../locales/nl.json")),
     ...
   ];
 ```
 
-3. Make sure `npm run lint` pass _(see [Development](#wrench-development))_.
+3. Make sure `npm run lint` and `cargo test` _(in `src-tauri`)_ pass _(see [Development](#wrench-development))_.
 4. Send a [pull request](https://github.com/sprout2000/leafview/pulls) to this repository.
 
 ## :tada: Contributors
@@ -116,7 +129,13 @@ Thanks go to these wonderful people! :slightly_smiling_face:
 
 ## :hammer_and_wrench: Building from Source
 
-You will need to have [Node.js](https://nodejs.org/) and [Git](https://git-scm.com/) installed.
+You will need to have [Node.js](https://nodejs.org/), [Git](https://git-scm.com/) and the [prerequisites of Tauri](https://tauri.app/start/prerequisites/) installed.
+
+On Linux, `dav1d` is also needed to show AVIF images _(Debian 13 / Ubuntu 24.04 or later)_:
+
+```sh
+sudo apt install libdav1d-dev
+```
 
 ```sh
 # 1. Clone this repo
@@ -127,10 +146,10 @@ cd leafview
 npm install
 
 # 3. Build the app and create an installer
-npm run build && npm run package
+npm run package
 ```
 
-The installer will be created in the `release` directory.
+The installer will be created in the `src-tauri/target/release/bundle` directory.
 
 ## :wrench: Development
 
@@ -140,6 +159,9 @@ npm run dev
 
 # Lint and format the code with Biome
 npm run lint
+
+# Test the Rust code
+cd src-tauri && cargo test
 ```
 
 ## :copyright: Copyright

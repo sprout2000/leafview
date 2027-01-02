@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleAllowMixedLocalizations</key>
+  <true/>
+  <key>CFBundleDocumentTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleTypeName</key>
+      <string>ImageFile</string>
+      <key>CFBundleTypeRole</key>
+      <string>Viewer</string>
+      <key>LSHandlerRank</key>
+      <string>Default</string>
+      <key>LSItemContentTypes</key>
+      <array>
+        <string>public.avif</string>
+        <string>com.google.webp</string>
+        <string>com.microsoft.bmp</string>
+        <string>com.microsoft.ico</string>
+        <string>com.compuserve.gif</string>
+        <string>public.jpeg</string>
+        <string>public.jpeg-xl</string>
+        <string>public.png</string>
+        <string>public.svg-image</string>
+        <string>public.tiff</string>
+        <string>com.apple.icns</string>
+        <string>public.heic</string>
+        <string>public.heif</string>
+      </array>
+    </dict>
+  </array>
+</dict>
+</plist>

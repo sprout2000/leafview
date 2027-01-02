@@ -1,9 +1,8 @@
 {
   "name": "leafview",
-  "productName": "LeafView",
-  "desktopName": "LeafView",
-  "description": "Minimalist image viewer based on Leaflet.js and Electron",
-  "version": "4.5.9",
+  "description": "Minimalist image viewer based on Tauri",
+  "version": "5.0.0",
+  "private": true,
   "license": "MIT",
   "author": {
     "name": "sprout2000",
@@ -13,48 +12,29 @@
     "type": "git",
     "url": "git@github.com:sprout2000/leafview.git"
   },
-  "main": "dist/main.js",
   "scripts": {
-    "dev": "rimraf dist && run-p dev:webpack dev:electron",
-    "dev:webpack": "cross-env NODE_ENV=\"development\" webpack --progress",
-    "dev:electron": "wait-on ./dist/index.html ./dist/main.js && electronmon .",
-    "build": "cross-env NODE_ENV=\"production\" webpack --progress",
-    "package": "electron-builder --config.mac.identity=null",
+    "dev": "tauri dev",
+    "package": "tauri build",
+    "vite:dev": "vite",
+    "vite:build": "tsc --noEmit && vite build",
+    "tauri": "tauri",
     "lint": "biome check --write ."
   },
   "dependencies": {
-    "electron-log": "^5.5.0",
-    "electron-store": "^12.0.0",
-    "electron-updater": "^6.8.12",
-    "i18next": "^27.2.17",
-    "leaflet": "^1.9.4",
+    "@tauri-apps/api": "^2.13.0",
     "natsort": "^2.1.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",
-    "@types/leaflet": "^1.9.23",
+    "@tauri-apps/cli": "^2.13.1",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "copy-webpack-plugin": "^14.0.0",
-    "cross-env": "^10.1.0",
-    "css-loader": "^7.1.5",
-    "electron": "^45.8.3",
-    "electron-builder": "^26.18.1",
-    "electron-devtools-installer": "^4.0.0",
-    "electronmon": "^2.0.4",
-    "html-webpack-plugin": "^5.6.8",
-    "mini-css-extract-plugin": "^2.10.2",
-    "npm-run-all": "^4.1.5",
-    "rimraf": "^6.1.7",
+    "@vitejs/plugin-react": "^6.4.0",
     "sass": "^2.3.0",
-    "sass-loader": "^17.2.0",
-    "ts-loader": "^10.0.1",
     "typescript": "^7.1.2",
-    "wait-on": "^9.5.1",
-    "webpack": "^5.114.5",
-    "webpack-cli": "^8.0.0"
+    "vite": "^8.4.6"
   }
 }
